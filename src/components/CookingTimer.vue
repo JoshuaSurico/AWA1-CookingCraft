@@ -8,7 +8,9 @@
         class="furnace-badge"
         :class="{ 'is-running': isRunning }"
       >
-        <span class="furnace-icon" aria-hidden="true">{{ isRunning ? '🔥' : '♨️' }}</span>
+        <span class="furnace-icon" aria-hidden="true">
+          <UiIcon :name="isRunning ? 'flame' : 'furnace'" />
+        </span>
       </div>
 
       <div class="timer-info">
@@ -26,7 +28,8 @@
         class="timer-btn primary"
         @click="toggleTimer"
       >
-        {{ isRunning ? '⏸ Pause' : '▶ Démarrer' }}
+        <UiIcon :name="isRunning ? 'pause' : 'play'" />
+        {{ isRunning ? 'Pause' : 'Démarrer' }}
       </button>
 
       <button
@@ -44,6 +47,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import gsap from 'gsap';
+import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
   minutes: {

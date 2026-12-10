@@ -10,7 +10,9 @@
   >
     <!-- Vignette / Illustration de l'aliment -->
     <div class="card-image-box">
-      <span class="pixel-food-icon">{{ getFoodIcon(recipe.id) }}</span>
+      <span class="pixel-food-icon" aria-hidden="true">
+        <MinecraftIcon :name="recipe.id" />
+      </span>
     </div>
 
     <!-- Contenu texte et métadonnées -->
@@ -19,7 +21,7 @@
 
       <p class="card-meta">
         <span class="tag-badge">Tag: {{ recipe.category }}</span> •
-        <span>⏱️ {{ recipe.prepTime }} min</span> •
+        <span><UiIcon name="clock" /> {{ recipe.prepTime }} min</span> •
         <span>{{ recipe.difficulty }}</span>
       </p>
 
@@ -44,7 +46,8 @@
 
 <script setup>
 import HungerBar from './HungerBar.vue';
-import { getFoodIcon } from '../utils/minecraftIcons';
+import MinecraftIcon from './MinecraftIcon.vue';
+import UiIcon from './UiIcon.vue';
 
 defineProps({
   recipe: {

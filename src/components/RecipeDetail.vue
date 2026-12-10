@@ -15,7 +15,7 @@
 
       <div class="detail-meta">
         <span>Tag: <strong>{{ recipe.category }}</strong></span> •
-        <span>⏱️ {{ recipe.prepTime }} min</span> •
+        <span><UiIcon name="clock" /> {{ recipe.prepTime }} min</span> •
         <span>{{ recipe.difficulty }}</span> •
         <!-- Jauge SVG intégrée au format medium -->
         <HungerBar
@@ -38,7 +38,8 @@
             class="craft-ctrl-btn primary"
             @click="playOrRestart"
           >
-            {{ timelineState === 'playing' ? '↺ Rejouer' : '⚒️ Crafter' }}
+            <template v-if="timelineState === 'playing'">↺ Rejouer</template>
+            <template v-else><UiIcon name="hammer" /> Crafter</template>
           </button>
           <button
             type="button"
@@ -46,7 +47,8 @@
             :disabled="timelineState === 'idle' || timelineState === 'completed'"
             @click="togglePause"
           >
-            {{ isPaused ? '▶ Reprendre' : '⏸ Pause' }}
+            <UiIcon :name="isPaused ? 'play' : 'pause'" />
+            {{ isPaused ? 'Reprendre' : 'Pause' }}
           </button>
           <button
             type="button"
@@ -54,7 +56,7 @@
             :disabled="timelineState === 'idle'"
             @click="reverseCraft"
           >
-            ◀ Inverser
+            <UiIcon name="reverse" /> Inverser
           </button>
           <button
             type="button"
@@ -62,7 +64,7 @@
             :disabled="timelineState === 'idle'"
             @click="resetCraft"
           >
-            ⏹ Reset
+            <UiIcon name="stop" /> Reset
           </button>
         </div>
       </div>
@@ -77,12 +79,16 @@
             tabindex="0"
             :title="slot ? formatSlotName(slot) : 'Case vide'"
           >
-            <span v-if="slot" class="slot-item">{{ getSlotIcon(slot) }}</span>
+            <span v-if="slot" class="slot-item" aria-hidden="true">
+              <MinecraftIcon :name="slot" />
+            </span>
           </div>
         </div>
 
         <!-- Flèche de transformation -->
-        <div ref="arrowRef" class="craft-arrow" aria-hidden="true">➔</div>
+        <div ref="arrowRef" class="craft-arrow" aria-hidden="true">
+          <UiIcon name="arrow-right" />
+        </div>
 
         <!-- Case de résultat du craft -->
         <div
@@ -91,7 +97,9 @@
           tabindex="0"
           :title="`Plat obtenu : ${recipe.name}`"
         >
-          <span ref="resultItemRef" class="result-item">{{ getFoodIcon(recipe.id) }}</span>
+          <span ref="resultItemRef" class="result-item" aria-hidden="true">
+            <MinecraftIcon :name="recipe.id" />
+          </span>
         </div>
       </div>
     </section>
@@ -145,7 +153,9 @@ import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import gsap from 'gsap';
 import HungerBar from './HungerBar.vue';
 import CookingTimer from './CookingTimer.vue';
-import { getFoodIcon, getSlotIcon, formatSlotName } from '../utils/minecraftIcons';
+import MinecraftIcon from './MinecraftIcon.vue';
+import UiIcon from './UiIcon.vue';
+import { formatSlotName } from '../utils/minecraftIcons';
 
 const props = defineProps({
   recipe: {

@@ -3,7 +3,7 @@
   <section class="hero-section" aria-label="Recette à la une">
     <div class="hero-inner">
       <div class="hero-content">
-        <span class="hero-badge">⭐ Recette de la semaine</span>
+        <span class="hero-badge"><UiIcon name="star" /> Recette de la semaine</span>
         <h2 class="hero-title">Du bloc à l’assiette : cuisinez l’univers Minecraft</h2>
         <p class="hero-subtitle">
           Découvrez comment reproduire les plats cultes du jeu dans votre vraie cuisine, avec les vrais ingrédients et un établi étape par étape.
@@ -11,7 +11,7 @@
 
         <div class="hero-actions">
           <button type="button" class="hero-btn primary" @click="$emit('explore')">
-            🔍 Explorer les recettes ↓
+            <UiIcon name="search" /> Explorer les recettes ↓
           </button>
           <button v-if="recipe" type="button" class="hero-btn secondary" @click="$emit('select', recipe)">
             Cuisiner « {{ recipe.name }} » →
@@ -31,19 +31,24 @@
         @keydown.space.prevent="$emit('select', recipe)"
       >
         <div class="featured-header">
-          <span class="featured-tag">🔥 À la une</span>
-          <span class="featured-time">⏱️ {{ recipe.prepTime }} min</span>
+          <span class="featured-tag"><UiIcon name="flame" /> À la une</span>
+          <span class="featured-time"><UiIcon name="clock" /> {{ recipe.prepTime }} min</span>
         </div>
 
         <div class="featured-visual">
-          <span class="featured-emoji">{{ getFoodIcon(recipe.id) }}</span>
+          <span class="featured-emoji" aria-hidden="true">
+            <MinecraftIcon :name="recipe.id" />
+          </span>
         </div>
 
-        <h3 class="featured-title">{{ recipe.name }}</h3>
-        <p class="featured-meta">{{ recipe.category }} • Difficulté : {{ recipe.difficulty }}</p>
+        <div class="featured-body">
+          <h3 class="featured-title">{{ recipe.name }}</h3>
+          <p class="featured-meta">{{ recipe.category }} • Difficulté : {{ recipe.difficulty }}</p>
 
-        <div class="featured-hunger">
-          <HungerBar :points="recipe.hungerPoints || 7" :max="10" :show-label="false" size="small" />
+          <div class="featured-footer">
+            <HungerBar :points="recipe.hungerPoints || 7" :max="10" :show-label="false" size="medium" />
+            <span class="featured-cta">Voir la recette →</span>
+          </div>
         </div>
       </article>
     </div>
@@ -52,7 +57,8 @@
 
 <script setup>
 import HungerBar from './HungerBar.vue';
-import { getFoodIcon } from '../utils/minecraftIcons';
+import MinecraftIcon from './MinecraftIcon.vue';
+import UiIcon from './UiIcon.vue';
 
 defineProps({
   recipe: { type: Object, required: false, default: null }
@@ -66,30 +72,37 @@ defineEmits(['select', 'explore']);
   width: 100%;
   min-height: 100dvh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  padding: 5.5rem 2rem 2.5rem;
-  background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
+  padding: 5.5rem clamp(1.5rem, 5vw, 5.5rem) 2.5rem;
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 78% 42%, rgba(251, 191, 36, 0.16) 0%, transparent 45%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
   border-bottom: 2px solid #374151;
 }
 
 .hero-inner {
-  max-width: 1440px;
+  max-width: 1600px;
   width: 100%;
+  margin: auto;
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 3.5rem;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(2.5rem, 5vw, 5.5rem);
   align-items: center;
+  padding: clamp(1.5rem, 3vh, 3rem) 0;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .hero-section {
-    padding: 5rem 1.25rem 2rem;
+    padding: 5rem 1.25rem 1.75rem;
   }
 
   .hero-inner {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 2.25rem;
   }
 }
 
@@ -97,43 +110,45 @@ defineEmits(['select', 'explore']);
   display: inline-block;
   background: #fef3c7;
   color: #92400e;
-  border: 1px solid #f59e0b;
+  border: 1.5px solid #f59e0b;
   font-weight: 800;
-  font-size: 0.8rem;
-  padding: 0.25rem 0.75rem;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.95rem;
   border-radius: 999px;
-  margin-bottom: 1rem;
+  margin-bottom: 1.35rem;
 }
 
 .hero-title {
-  font-size: 2.1rem;
-  line-height: 1.15;
+  font-size: clamp(2.4rem, 4.6vw, 4.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   font-weight: 900;
   color: #111827;
-  margin: 0 0 1rem 0;
+  margin: 0 0 1.35rem 0;
 }
 
 .hero-subtitle {
-  font-size: 1rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
   line-height: 1.55;
   color: #4b5563;
-  margin: 0 0 1.75rem 0;
+  max-width: 56ch;
+  margin: 0 0 2.25rem 0;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
 .hero-btn {
   border: 2px solid #374151;
-  border-radius: 8px;
-  padding: 0.75rem 1.25rem;
-  font-size: 0.95rem;
+  border-radius: 10px;
+  padding: 0.95rem 1.65rem;
+  font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 3px 0 #374151;
+  box-shadow: 0 4px 0 #374151;
   transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
 }
 
@@ -141,7 +156,7 @@ defineEmits(['select', 'explore']);
   background: #1f2937;
   color: #ffffff;
   border-color: #111827;
-  box-shadow: 0 3px 0 #111827;
+  box-shadow: 0 4px 0 #111827;
 }
 
 .hero-btn.primary:hover {
@@ -149,12 +164,12 @@ defineEmits(['select', 'explore']);
 }
 
 .hero-btn.secondary {
-  background: #f3f4f6;
+  background: #ffffff;
   color: #1f2937;
 }
 
 .hero-btn.secondary:hover {
-  background: #e5e7eb;
+  background: #f3f4f6;
 }
 
 .hero-btn:active {
@@ -169,18 +184,18 @@ defineEmits(['select', 'explore']);
 
 /* Carte vedette à droite */
 .featured-card {
-  background: #f9fafb;
-  border: 2px solid #374151;
-  border-radius: 12px;
-  padding: 1.25rem;
+  background: #ffffff;
+  border: 2px solid #1f2937;
+  border-radius: 18px;
+  padding: clamp(1.35rem, 2.2vw, 2rem);
   cursor: pointer;
-  box-shadow: 0 4px 0 #374151;
+  box-shadow: 0 8px 0 #1f2937;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .featured-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 0 #111827;
+  transform: translateY(-5px);
+  box-shadow: 0 13px 0 #111827;
 }
 
 .featured-card:focus-visible {
@@ -191,9 +206,10 @@ defineEmits(['select', 'explore']);
 .featured-header {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
+  align-items: center;
+  font-size: 0.95rem;
   font-weight: 700;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .featured-tag {
@@ -205,31 +221,46 @@ defineEmits(['select', 'explore']);
 }
 
 .featured-visual {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  height: 110px;
+  background: radial-gradient(circle at center, #fef3c7 0%, #f3f4f6 75%);
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  height: clamp(190px, 26vh, 290px);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
 }
 
 .featured-emoji {
-  font-size: 3.75rem;
+  font-size: clamp(5rem, 7.5vw, 8rem);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.12));
 }
 
 .featured-title {
-  font-size: 1.15rem;
+  font-size: clamp(1.35rem, 1.9vw, 1.8rem);
   font-weight: 800;
-  margin: 0 0 0.25rem 0;
+  margin: 0 0 0.35rem 0;
   color: #111827;
 }
 
 .featured-meta {
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: #6b7280;
-  margin: 0 0 0.75rem 0;
+  margin: 0 0 1.15rem 0;
+}
+
+.featured-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.featured-cta {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1f2937;
 }
 
 @media (prefers-reduced-motion: reduce) {

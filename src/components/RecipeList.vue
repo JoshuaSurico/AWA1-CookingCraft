@@ -14,7 +14,9 @@
           class="search-input"
           @input="$emit('update:modelValue', $event.target.value)"
         />
-        <span class="search-icon" aria-hidden="true">🔍</span>
+        <span class="search-icon" aria-hidden="true">
+          <UiIcon name="search" />
+        </span>
       </div>
     </div>
 
@@ -37,7 +39,7 @@
 
       <div class="sub-filters">
         <span>Temps max : <strong>&lt; 45 min</strong></span>
-        <span>Difficulté : <strong>Tous niveaux ▼</strong></span>
+        <span>Difficulté : <strong>Tous niveaux <UiIcon name="chevron-down" /></strong></span>
       </div>
     </section>
 
@@ -65,6 +67,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import RecipeCard from './RecipeCard.vue';
+import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
   recipes: { type: Array, required: true },

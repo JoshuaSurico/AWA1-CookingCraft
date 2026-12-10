@@ -8,7 +8,9 @@
         @click="$emit('go-home')"
         @keydown.enter="$emit('go-home')"
       >
-        <span class="logo-icon" aria-hidden="true">🍰</span>
+        <span class="logo-icon" aria-hidden="true">
+          <MinecraftIcon name="minecraft-cake" />
+        </span>
         <h1 class="logo-title">CookingCraft</h1>
       </div>
 
@@ -18,6 +20,8 @@
 </template>
 
 <script setup>
+import MinecraftIcon from './MinecraftIcon.vue';
+
 defineEmits(['go-home']);
 </script>
 
