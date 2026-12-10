@@ -53,7 +53,7 @@
     </div>
 
     <!-- Grille de RecipeCards -->
-    <div v-else class="recipe-grid">
+    <div v-else ref="recipeGridRef" class="recipe-grid">
       <RecipeCard
         v-for="recipe in filteredRecipes"
         :key="recipe.id"
@@ -65,7 +65,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import gsap from 'gsap';
 import RecipeCard from './RecipeCard.vue';
 import UiIcon from './UiIcon.vue';
 
@@ -80,6 +81,9 @@ defineEmits(['select-recipe', 'update:modelValue']);
 
 const selectedCategory = ref('Tous');
 const categories = ['Tous', 'Pâtisserie', 'Plats chauds', 'En-cas'];
+const recipeGridRef = ref(null);
+let catalogObserver = null;
+let hasAnimatedCatalog = false;
 
 const filteredRecipes = computed(() => {
   return props.recipes.filter(recipe => {
@@ -87,6 +91,66 @@ const filteredRecipes = computed(() => {
     const matchesSearch = recipe.name.toLowerCase().includes(props.modelValue.toLowerCase());
     return matchesCat && matchesSearch;
   });
+});
+
+function setupCatalogObserver() {
+  if (hasAnimatedCatalog || catalogObserver || !recipeGridRef.value) return;
+  if (typeof IntersectionObserver === 'undefined') return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  catalogObserver = new IntersectionObserver(
+    (entries) => {
+      const entry = entries[0];
+      if (!entry || !entry.isIntersecting || hasAnimatedCatalog) return;
+      hasAnimatedCatalog = true;
+      catalogObserver?.disconnect();
+      catalogObserver = null;
+
+      const cards = recipeGridRef.value?.querySelectorAll('.recipe-card');
+      if (cards && cards.length > 0) {
+        gsap.fromTo(
+          cards,
+          { y: 28, scale: 0.96, opacity: 0.2 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.45,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity'
+          }
+        );
+      }
+    },
+    { threshold: 0.12 }
+  );
+
+  catalogObserver.observe(recipeGridRef.value);
+}
+
+onMounted(() => {
+  setupCatalogObserver();
+});
+
+watch(
+  () => [props.loading, filteredRecipes.value.length],
+  async ([isLoading, count]) => {
+    if (!isLoading && count > 0) {
+      await nextTick();
+      setupCatalogObserver();
+    }
+  }
+);
+
+onUnmounted(() => {
+  if (catalogObserver) {
+    catalogObserver.disconnect();
+    catalogObserver = null;
+  }
+  if (recipeGridRef.value) {
+    gsap.killTweensOf(recipeGridRef.value.querySelectorAll('.recipe-card'));
+  }
 });
 </script>
 

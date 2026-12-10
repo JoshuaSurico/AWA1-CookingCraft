@@ -68,6 +68,10 @@
       v-else-if="name === 'chevron-down'"
       points="6 9 12 15 18 9"
     />
+    <polyline
+      v-else-if="name === 'check'"
+      points="20 6 9 17 4 12"
+    />
   </svg>
 </template>
 

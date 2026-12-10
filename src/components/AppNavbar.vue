@@ -14,15 +14,37 @@
         <h1 class="logo-title">CookingCraft</h1>
       </div>
 
-      <span class="header-tagline">Du bloc à l'assiette</span>
+      <nav class="header-nav" aria-label="Navigation principale">
+        <button
+          type="button"
+          class="nav-link"
+          :class="{ active: currentView === 'home' }"
+          @click="$emit('go-home')"
+        >
+          Recettes
+        </button>
+        <button
+          type="button"
+          class="nav-link"
+          :class="{ active: currentView === 'craft' }"
+          @click="$emit('go-craft')"
+        >
+          <UiIcon name="hammer" /> Table de craft
+        </button>
+      </nav>
     </div>
   </header>
 </template>
 
 <script setup>
 import MinecraftIcon from './MinecraftIcon.vue';
+import UiIcon from './UiIcon.vue';
 
-defineEmits(['go-home']);
+defineProps({
+  currentView: { type: String, default: 'home' }
+});
+
+defineEmits(['go-home', 'go-craft']);
 </script>
 
 <style scoped>
@@ -64,9 +86,37 @@ defineEmits(['go-home']);
 .logo-icon { font-size: 1.75rem; }
 .logo-title { font-size: 1.5rem; margin: 0; font-weight: 800; color: #1f2937; }
 
-.header-tagline {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #6b7280;
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-link {
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #4b5563;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-link:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.nav-link.active {
+  background: #1f2937;
+  color: #ffffff;
+  border-color: #111827;
+}
+
+.nav-link:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
 }
 </style>
