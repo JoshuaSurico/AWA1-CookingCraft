@@ -142,6 +142,7 @@ const pixels = computed(() => {
   font-weight: 800;
   font-size: 0.9rem;
   color: #1f2937;
+  white-space: nowrap; /* Empêche le ":" de passer à la ligne */
 }
 
 .points-text {
