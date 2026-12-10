@@ -28,8 +28,44 @@
     </header>
 
     <!-- SECTION 1 : Établi Minecraft 3x3 -->
-    <section class="workbench-section" aria-label="Table de craft Minecraft">
-      <h3 class="section-title">Table de craft (3x3)</h3>
+    <section ref="workbenchRef" class="workbench-section" aria-label="Table de craft Minecraft">
+      <div class="workbench-header">
+        <h3 class="section-title">Table de craft (3x3)</h3>
+
+        <div class="craft-controls" role="group" aria-label="Contrôles de l'animation de craft">
+          <button
+            type="button"
+            class="craft-ctrl-btn primary"
+            @click="playOrRestart"
+          >
+            {{ timelineState === 'playing' ? '↺ Rejouer' : '⚒️ Crafter' }}
+          </button>
+          <button
+            type="button"
+            class="craft-ctrl-btn"
+            :disabled="timelineState === 'idle' || timelineState === 'completed'"
+            @click="togglePause"
+          >
+            {{ isPaused ? '▶ Reprendre' : '⏸ Pause' }}
+          </button>
+          <button
+            type="button"
+            class="craft-ctrl-btn"
+            :disabled="timelineState === 'idle'"
+            @click="reverseCraft"
+          >
+            ◀ Inverser
+          </button>
+          <button
+            type="button"
+            class="craft-ctrl-btn"
+            :disabled="timelineState === 'idle'"
+            @click="resetCraft"
+          >
+            ⏹ Reset
+          </button>
+        </div>
+      </div>
 
       <div class="crafting-area">
         <!-- Grille 3x3 -->
@@ -46,15 +82,16 @@
         </div>
 
         <!-- Flèche de transformation -->
-        <div class="craft-arrow" aria-hidden="true">➔</div>
+        <div ref="arrowRef" class="craft-arrow" aria-hidden="true">➔</div>
 
         <!-- Case de résultat du craft -->
         <div
+          ref="resultSlotRef"
           class="craft-result-slot"
           tabindex="0"
           :title="`Plat obtenu : ${recipe.name}`"
         >
-          <span class="result-item">{{ getFoodIcon(recipe.id) }}</span>
+          <span ref="resultItemRef" class="result-item">{{ getFoodIcon(recipe.id) }}</span>
         </div>
       </div>
     </section>
@@ -64,6 +101,8 @@
       <div class="cooking-grid">
         <!-- Colonne Ingrédients -->
         <div class="ingredients-column">
+          <CookingTimer :minutes="recipe.prepTime" />
+
           <h3 class="section-title">Ingrédients réels</h3>
           <p class="section-hint">Cochez vos ingrédients au fur et à mesure :</p>
 
@@ -102,9 +141,13 @@
 </template>
 
 <script setup>
+import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import gsap from 'gsap';
 import HungerBar from './HungerBar.vue';
+import CookingTimer from './CookingTimer.vue';
+import { getFoodIcon, getSlotIcon, formatSlotName } from '../utils/minecraftIcons';
 
-defineProps({
+const props = defineProps({
   recipe: {
     type: Object,
     required: true
@@ -113,34 +156,154 @@ defineProps({
 
 defineEmits(['back']);
 
-function getFoodIcon(id) {
-  if (id.includes('cake')) return '🎂';
-  if (id.includes('stew')) return '🍲';
-  if (id.includes('pie')) return '🥧';
-  if (id.includes('apple')) return '🍏';
-  return '🍞';
+const workbenchRef = ref(null);
+const arrowRef = ref(null);
+const resultSlotRef = ref(null);
+const resultItemRef = ref(null);
+
+const timelineState = ref('idle'); // 'idle' | 'playing' | 'paused' | 'reversing' | 'completed'
+const isPaused = ref(false);
+
+let ctx = null;
+let craftTl = null;
+
+function syncTimelineState() {
+  if (!craftTl) return;
+  const progress = craftTl.progress();
+  isPaused.value = craftTl.paused();
+
+  if (progress === 0 && craftTl.paused()) {
+    timelineState.value = 'idle';
+  } else if (progress === 1 && !craftTl.reversed()) {
+    timelineState.value = 'completed';
+  } else if (craftTl.paused()) {
+    timelineState.value = 'paused';
+  } else if (craftTl.reversed()) {
+    timelineState.value = 'reversing';
+  } else {
+    timelineState.value = 'playing';
+  }
 }
 
-function getSlotIcon(slug) {
-  const map = {
-    milk_bucket: '🥛',
-    sugar: '🍬',
-    egg: '🥚',
-    wheat: '🌾',
-    bowl: '🥣',
-    red_mushroom: '🍄',
-    brown_mushroom: '🍄',
-    cornflower: '🌸',
-    apple: '🍎',
-    gold_ingot: '🪙',
-    pumpkin: '🎃'
-  };
-  return map[slug] || '📦';
+function buildCraftTimeline() {
+  if (ctx) ctx.revert();
+  if (!workbenchRef.value) return;
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  ctx = gsap.context(() => {
+    const slotItems = workbenchRef.value.querySelectorAll('.slot-item');
+
+    craftTl = gsap.timeline({
+      paused: true,
+      onUpdate: syncTimelineState,
+      onComplete: syncTimelineState,
+      onReverseComplete: syncTimelineState
+    });
+
+    // Étape 1 : Apparition séquentielle des ingrédients dans la grille 3x3
+    if (slotItems.length > 0) {
+      craftTl.fromTo(
+        slotItems,
+        { opacity: 0, scale: 0.35, y: -10 },
+        {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          duration: 0.25,
+          stagger: 0.06,
+          ease: 'back.out(1.7)'
+        }
+      );
+    }
+
+    // Étape 2 : Impulsion de la flèche de transformation
+    craftTl.fromTo(
+      arrowRef.value,
+      { opacity: 0.35, x: -10, scale: 0.85 },
+      { opacity: 1, x: 0, scale: 1.15, duration: 0.22, ease: 'power2.out' },
+      '>-0.05'
+    ).to(arrowRef.value, { scale: 1, duration: 0.14, ease: 'power1.inOut' });
+
+    // Étape 3 : Révélation du plat final dans la case résultat
+    craftTl.fromTo(
+      resultSlotRef.value,
+      { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0)' },
+      { boxShadow: '0 0 0 4px rgba(245, 158, 11, 0.55)', duration: 0.2, ease: 'power2.out' },
+      '<0.05'
+    ).fromTo(
+      resultItemRef.value,
+      { opacity: 0, scale: 0.3, rotation: -12 },
+      { opacity: 1, scale: 1, rotation: 0, duration: 0.35, ease: 'back.out(1.9)' },
+      '<'
+    ).to(resultSlotRef.value, {
+      boxShadow: '0 0 0 0 rgba(245, 158, 11, 0)',
+      duration: 0.3,
+      ease: 'power1.out'
+    });
+
+    if (prefersReduced) {
+      craftTl.progress(1).pause();
+    } else {
+      craftTl.play(0);
+    }
+    syncTimelineState();
+  }, workbenchRef.value);
 }
 
-function formatSlotName(slug) {
-  return slug ? slug.replace('_', ' ') : '';
+function playOrRestart() {
+  if (!craftTl) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    craftTl.progress(1).pause();
+    syncTimelineState();
+    return;
+  }
+  craftTl.restart();
+  syncTimelineState();
 }
+
+function togglePause() {
+  if (!craftTl) return;
+  craftTl.paused(!craftTl.paused());
+  syncTimelineState();
+}
+
+function reverseCraft() {
+  if (!craftTl) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    craftTl.pause(0);
+    syncTimelineState();
+    return;
+  }
+  if (craftTl.progress() === 0) {
+    craftTl.progress(1);
+  }
+  craftTl.reverse();
+  syncTimelineState();
+}
+
+function resetCraft() {
+  if (!craftTl) return;
+  craftTl.pause(0);
+  syncTimelineState();
+}
+
+onMounted(() => {
+  buildCraftTimeline();
+});
+
+watch(
+  () => props.recipe.id,
+  async () => {
+    await nextTick();
+    buildCraftTimeline();
+  }
+);
+
+onUnmounted(() => {
+  if (ctx) ctx.revert();
+});
+
 </script>
 
 <style scoped>
@@ -211,6 +374,69 @@ function formatSlotName(slug) {
   padding: 1.5rem;
   margin-bottom: 2rem;
   box-shadow: 0 4px 0 #374151;
+}
+
+.workbench-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.workbench-header .section-title {
+  margin: 0;
+}
+
+.craft-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.craft-ctrl-btn {
+  background: #ffffff;
+  border: 2px solid #374151;
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1f2937;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #374151;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.craft-ctrl-btn.primary {
+  background: #1f2937;
+  color: #ffffff;
+  border-color: #111827;
+  box-shadow: 0 2px 0 #111827;
+}
+
+.craft-ctrl-btn.primary:hover:not(:disabled) {
+  background: #374151;
+}
+
+.craft-ctrl-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.craft-ctrl-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #374151;
+}
+
+.craft-ctrl-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.craft-ctrl-btn:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .section-title {

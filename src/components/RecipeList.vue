@@ -1,5 +1,23 @@
 <template>
   <main class="catalog-view">
+    <!-- En-tête de la section catalogue + Barre de recherche -->
+    <div class="catalog-header">
+      <h2 class="catalog-title">Toutes les recettes</h2>
+
+      <div class="search-box">
+        <label for="search-input" class="sr-only">Rechercher une recette</label>
+        <input
+          id="search-input"
+          :value="modelValue"
+          type="search"
+          placeholder="Rechercher un plat..."
+          class="search-input"
+          @input="$emit('update:modelValue', $event.target.value)"
+        />
+        <span class="search-icon" aria-hidden="true">🔍</span>
+      </div>
+    </div>
+
     <!-- Barre de filtres (Interaction CSS 2) -->
     <section class="filters-section" aria-label="Filtres de recettes">
       <div class="filter-group">
@@ -29,7 +47,7 @@
     <div v-if="loading" class="state-msg">Chargement des recettes...</div>
     <div v-else-if="error" class="state-msg error">{{ error }}</div>
     <div v-else-if="filteredRecipes.length === 0" class="state-msg">
-      Aucune recette trouvée pour votre recherche.
+      Aucune recette trouvée pour "{{ modelValue }}".
     </div>
 
     <!-- Grille de RecipeCards -->
@@ -52,10 +70,10 @@ const props = defineProps({
   recipes: { type: Array, required: true },
   loading: { type: Boolean, default: false },
   error: { type: String, default: null },
-  searchQuery: { type: String, default: '' }
+  modelValue: { type: String, default: '' }
 });
 
-defineEmits(['select-recipe']);
+defineEmits(['select-recipe', 'update:modelValue']);
 
 const selectedCategory = ref('Tous');
 const categories = ['Tous', 'Pâtisserie', 'Plats chauds', 'En-cas'];
@@ -63,14 +81,70 @@ const categories = ['Tous', 'Pâtisserie', 'Plats chauds', 'En-cas'];
 const filteredRecipes = computed(() => {
   return props.recipes.filter(recipe => {
     const matchesCat = selectedCategory.value === 'Tous' || recipe.category === selectedCategory.value;
-    const matchesSearch = recipe.name.toLowerCase().includes(props.searchQuery.toLowerCase());
+    const matchesSearch = recipe.name.toLowerCase().includes(props.modelValue.toLowerCase());
     return matchesCat && matchesSearch;
   });
 });
 </script>
 
 <style scoped>
-.filters-section { margin: 1.25rem 0; }
+/* En-tête catalogue + Barre de recherche */
+.catalog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.catalog-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  background: #ffffff;
+  color: #1f2937;
+  padding: 0.55rem 2.35rem 0.55rem 0.85rem;
+  border: 2px solid #374151;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  width: 260px;
+  outline: none;
+  box-shadow: 0 2px 0 #374151;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, width 0.2s ease;
+}
+
+.search-input:focus-visible {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  width: 300px;
+}
+
+.search-icon {
+  position: absolute;
+  right: 0.75rem;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
+
+/* ==========================================================================
+   INTERACTION CSS 2 : Boutons de filtre mécaniques
+   ========================================================================== */
+.filters-section { margin: 0.75rem 0 1.25rem 0; }
 .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .filter-label { font-weight: 700; font-size: 0.85rem; color: #4b5563; }
 
@@ -95,13 +169,36 @@ const filteredRecipes = computed(() => {
   box-shadow: 0 1px 0 #111827;
 }
 
-.sub-filters { display: flex; gap: 1.5rem; font-size: 0.85rem; color: #6b7280; margin-top: 0.5rem; }
+.sub-filters { display: flex; gap: 1.5rem; font-size: 0.85rem; color: #6b7280; margin-top: 0.65rem; }
 .separator { border: none; border-top: 2px dashed #9ca3af; margin: 1rem 0 1.5rem 0; }
-.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 1180px) {
+  .recipe-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .recipe-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .recipe-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .state-msg { text-align: center; padding: 2.5rem; font-weight: 600; color: #6b7280; }
 .state-msg.error { color: #dc2626; }
 
 @media (prefers-reduced-motion: reduce) {
   .filter-btn:active { transform: none !important; }
+  .search-input:focus-visible { width: 260px; }
 }
 </style>

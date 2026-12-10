@@ -104,6 +104,153 @@ const recipes = [
       'Ajouter le beurre hors du feu pour obtenir un caramel soyeux.',
       'Tremper les pommes piquées sur bâtonnet et saupoudrer d’or alimentaire.'
     ]
+  },
+  {
+    id: 'chocolate-cookie',
+    name: 'Cookies aux Pépites de Cacao',
+    category: 'Pâtisserie',
+    difficulty: 'Facile',
+    prepTime: 25,
+    hungerPoints: 2,
+    minecraftGrid: [
+      null,    null,          null,
+      'wheat', 'cocoa_beans', 'wheat',
+      null,    null,          null
+    ],
+    realIngredients: [
+      '250g de farine de blé',
+      '120g de beurre mou',
+      '100g de sucre cassonade',
+      '1 œuf',
+      '150g de pépites de chocolat noir'
+    ],
+    steps: [
+      'Crémer le beurre mou avec la cassonade puis incorporer l’œuf.',
+      'Ajouter la farine et les pépites de chocolat sans trop travailler la pâte.',
+      'Former des boules espacées sur une plaque et cuire 11 minutes à 180°C.'
+    ]
+  },
+  {
+    id: 'villager-bread',
+    name: 'Pain Doré de Villageois',
+    category: 'Pâtisserie',
+    difficulty: 'Facile',
+    prepTime: 35,
+    hungerPoints: 5,
+    minecraftGrid: [
+      null,    null,    null,
+      'wheat', 'wheat', 'wheat',
+      null,    null,    null
+    ],
+    realIngredients: [
+      '500g de farine T65',
+      '320ml d’eau tiède',
+      '1 sachet de levure boulangère sèche',
+      '10g de sel fin'
+    ],
+    steps: [
+      'Mélanger farine, levure, eau tiède et sel puis pétrir 8 minutes.',
+      'Laisser lever sous un torchon puis façonner un pain rectangulaire.',
+      'Cuire 25 minutes à 220°C avec un ramequin d’eau pour une croûte dorée.'
+    ]
+  },
+  {
+    id: 'rabbit-stew',
+    name: 'Ragoût de Lapin du Chasseur',
+    category: 'Plats chauds',
+    difficulty: 'Chef',
+    prepTime: 45,
+    hungerPoints: 10,
+    minecraftGrid: [
+      null,     'cooked_rabbit', null,
+      'carrot', 'baked_potato',  'brown_mushroom',
+      null,     'bowl',          null
+    ],
+    realIngredients: [
+      '4 cuisses de lapin fermier',
+      '3 carottes coupées en rondelles',
+      '3 pommes de terre à chair ferme',
+      '150g de champignons de Paris',
+      '500ml de bouillon de volaille et thym'
+    ],
+    steps: [
+      'Faire dorer les morceaux de lapin dans une cocotte avec un filet d’huile.',
+      'Ajouter les carottes, les champignons, le thym et mouiller avec le bouillon.',
+      'Incorporer les pommes de terre à mi-cuisson et laisser mijoter 30 minutes.'
+    ]
+  },
+  {
+    id: 'beetroot-soup',
+    name: 'Bortsch Rubis aux Betteraves',
+    category: 'Plats chauds',
+    difficulty: 'Moyen',
+    prepTime: 30,
+    hungerPoints: 6,
+    minecraftGrid: [
+      'beetroot', 'beetroot', 'beetroot',
+      'beetroot', 'beetroot', 'beetroot',
+      null,       'bowl',     null
+    ],
+    realIngredients: [
+      '500g de betteraves rouges cuites',
+      '1 pomme de terre moyenne',
+      '1 oignon émincé',
+      '600ml de bouillon de légumes',
+      '2 cuillères à soupe de crème fraîche'
+    ],
+    steps: [
+      'Faire revenir l’oignon puis ajouter les betteraves et la pomme de terre en dés.',
+      'Verser le bouillon chaud et cuire 20 minutes à couvert.',
+      'Mixer jusqu’à obtenir un velouté rubis et servir avec une pointe de crème.'
+    ]
+  },
+  {
+    id: 'golden-carrot',
+    name: 'Carottes Rôties au Miel Doré',
+    category: 'En-cas',
+    difficulty: 'Moyen',
+    prepTime: 25,
+    hungerPoints: 6,
+    minecraftGrid: [
+      'gold_nugget', 'gold_nugget', 'gold_nugget',
+      'gold_nugget', 'carrot',      'gold_nugget',
+      'gold_nugget', 'gold_nugget', 'gold_nugget'
+    ],
+    realIngredients: [
+      '1 botte de jeunes carottes fanes',
+      '2 cuillères à soupe de miel doré',
+      '30g de beurre fondu',
+      '1 pincée de fleur de sel et cumin'
+    ],
+    steps: [
+      'Brosser les carottes et les disposer sur une plaque recouverte de papier cuisson.',
+      'Napper du mélange beurre fondu, miel et cumin.',
+      'Rôtir 20 minutes à 200°C en retournant à mi-cuisson pour caraméliser.'
+    ]
+  },
+  {
+    id: 'glistering-melon',
+    name: 'Brochette de Pastèque Étincelante',
+    category: 'En-cas',
+    difficulty: 'Facile',
+    prepTime: 10,
+    hungerPoints: 4,
+    minecraftGrid: [
+      'gold_nugget', 'gold_nugget', 'gold_nugget',
+      'gold_nugget', 'melon_slice', 'gold_nugget',
+      'gold_nugget', 'gold_nugget', 'gold_nugget'
+    ],
+    realIngredients: [
+      '1/2 pastèque bien fraîche sans pépins',
+      '1 citron vert (jus et zeste)',
+      '1 cuillère à soupe de sirop d’érable doré',
+      'Quelques feuilles de menthe fraîche'
+    ],
+    steps: [
+      'Découper la pastèque en cubes réguliers façon blocs Minecraft.',
+      'Monter les cubes sur des piques en bois avec des feuilles de menthe.',
+      'Arroser de jus de citron vert et d’un filet de sirop doré juste avant de servir.'
+    ]
   }
 ];
 

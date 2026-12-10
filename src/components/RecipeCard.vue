@@ -10,7 +10,7 @@
   >
     <!-- Vignette / Illustration de l'aliment -->
     <div class="card-image-box">
-      <span class="pixel-food-icon">{{ getIcon(recipe.id) }}</span>
+      <span class="pixel-food-icon">{{ getFoodIcon(recipe.id) }}</span>
     </div>
 
     <!-- Contenu texte et métadonnées -->
@@ -44,6 +44,7 @@
 
 <script setup>
 import HungerBar from './HungerBar.vue';
+import { getFoodIcon } from '../utils/minecraftIcons';
 
 defineProps({
   recipe: {
@@ -53,14 +54,6 @@ defineProps({
 });
 
 defineEmits(['select']);
-
-function getIcon(id) {
-  if (id.includes('cake')) return '🎂';
-  if (id.includes('stew')) return '🍲';
-  if (id.includes('pie')) return '🥧';
-  if (id.includes('apple')) return '🍏';
-  return '🍞';
-}
 </script>
 
 <style scoped>
