@@ -3,7 +3,7 @@
   <section class="hero-section" aria-label="Recette à la une">
     <div class="hero-inner">
       <div class="hero-content">
-        <span class="hero-badge"><UiIcon name="star" /> Recette de la semaine</span>
+        <span v-if="recipe" class="hero-badge"><UiIcon name="star" /> Recette de la semaine</span>
         <h2 class="hero-title">Du bloc à l’assiette : cuisinez l’univers Minecraft</h2>
         <p class="hero-subtitle">
           Découvrez comment reproduire les plats cultes du jeu dans votre vraie cuisine, avec les vrais ingrédients et un établi étape par étape.
@@ -96,8 +96,7 @@ defineEmits(['select', 'explore']);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 5.5rem clamp(1.5rem, 5vw, 5.5rem) 2.5rem;
+  padding: 4.125rem 0 0;
   background-color: #f8fafc;
   background-image:
     radial-gradient(circle at 78% 42%, rgba(251, 191, 36, 0.16) 0%, transparent 45%),
@@ -108,24 +107,37 @@ defineEmits(['select', 'explore']);
 }
 
 .hero-inner {
-  max-width: 1600px;
   width: 100%;
-  margin: auto;
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(2.5rem, 5vw, 5.5rem);
-  align-items: center;
-  padding: clamp(1.5rem, 3vh, 3rem) 0;
+  gap: 0;
+  align-items: stretch;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(2rem, 5vw, 4.5rem) clamp(1.5rem, 5vw, 5rem);
+  max-width: 780px;
+  width: 100%;
+  margin-left: auto;
 }
 
 @media (max-width: 900px) {
   .hero-section {
-    padding: 5rem 1.25rem 1.75rem;
+    padding: 4rem 0 0;
   }
 
   .hero-inner {
     grid-template-columns: 1fr;
-    gap: 2.25rem;
+  }
+
+  .hero-content {
+    margin-left: 0;
+    padding: 2rem 1.25rem;
   }
 }
 
@@ -205,16 +217,25 @@ defineEmits(['select', 'explore']);
   outline-offset: 3px;
 }
 
-/* Carte vedette à droite */
+/* Carte vedette à droite : occupe toute la moitié droite du hero */
 .featured-card {
   width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   background: #ffffff;
-  border: 2px solid #1f2937;
-  border-radius: 18px;
-  padding: clamp(1.35rem, 2.2vw, 2rem);
+  border-left: 2px solid #374151;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
   cursor: pointer;
-  box-shadow: 0 8px 0 #1f2937;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease;
+}
+
+.featured-card:hover {
+  background: #fefce8;
+}
+
+.featured-card:hover .featured-emoji {
+  transform: scale(1.06);
 }
 
 .featured-card--fallback {
@@ -222,18 +243,24 @@ defineEmits(['select', 'explore']);
 }
 
 .featured-card--fallback:hover {
-  transform: none;
-  box-shadow: 0 8px 0 #1f2937;
+  background: #ffffff;
 }
 
-.featured-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 13px 0 #111827;
+.featured-card--fallback:hover .featured-emoji {
+  transform: none;
 }
 
 .featured-card:focus-visible {
   outline: 3px solid #2563eb;
-  outline-offset: 4px;
+  outline-offset: -3px;
+}
+
+@media (max-width: 900px) {
+  .featured-card {
+    border-left: none;
+    border-top: 2px solid #374151;
+    padding: 1.5rem 1.25rem;
+  }
 }
 
 .featured-header {
@@ -254,10 +281,11 @@ defineEmits(['select', 'explore']);
 }
 
 .featured-visual {
+  flex: 1;
+  min-height: 260px;
   background: radial-gradient(circle at center, #fef3c7 0%, #f3f4f6 75%);
   border: 1.5px solid #e5e7eb;
-  border-radius: 12px;
-  height: clamp(220px, 32vh, 340px);
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -265,8 +293,9 @@ defineEmits(['select', 'explore']);
 }
 
 .featured-emoji {
-  font-size: clamp(6rem, 9vw, 9.5rem);
+  font-size: clamp(7rem, 12vw, 13rem);
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.12));
+  transition: transform 0.2s ease;
 }
 
 .featured-title {
@@ -298,7 +327,7 @@ defineEmits(['select', 'explore']);
 
 @media (prefers-reduced-motion: reduce) {
   .hero-btn:active,
-  .featured-card:hover {
+  .featured-card:hover .featured-emoji {
     transform: none !important;
   }
 }

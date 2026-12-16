@@ -39,12 +39,19 @@
       <div v-if="detailLoading" class="network-state" role="status">
         Chargement de la recette...
       </div>
-      <div v-else-if="detailError" class="network-state error" role="alert">
-        <p>{{ detailError }}</p>
-        <button type="button" class="state-action-btn" @click="handleGoHome">
-          ← Retour au catalogue
-        </button>
-      </div>
+      <template v-else-if="detailError">
+        <div class="error-banner" role="alert">
+          <p class="error-banner-text">{{ detailError }}</p>
+          <button type="button" class="state-action-btn" @click="handleGoHome">
+            ← Retour au catalogue
+          </button>
+        </div>
+        <RecipeDetail
+          :recipe="selectedRecipe"
+          placeholder
+          @back="handleGoHome"
+        />
+      </template>
       <RecipeDetail
         v-else-if="selectedRecipe"
         :recipe="selectedRecipe"
@@ -228,6 +235,27 @@ body {
   color: #b91c1c;
   border-color: #b91c1c;
   box-shadow: 0 4px 0 #b91c1c;
+}
+.error-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 2px solid #b91c1c;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #b91c1c;
+  font-weight: 600;
+}
+.error-banner-text {
+  margin: 0;
+}
+.error-banner .state-action-btn {
+  margin-top: 0;
 }
 .state-action-btn {
   margin-top: 0.75rem;

@@ -10,7 +10,11 @@
     </button>
 
     <!-- En-tête de la recette -->
-    <header class="detail-header">
+    <header v-if="placeholder" class="detail-header" aria-hidden="true">
+      <div class="detail-placeholder-line detail-placeholder-title" />
+      <div class="detail-placeholder-line detail-placeholder-meta" />
+    </header>
+    <header v-else class="detail-header">
       <h2 class="recipe-name">{{ recipe.name }}</h2>
 
       <div class="detail-meta">
@@ -36,6 +40,7 @@
           <button
             type="button"
             class="craft-ctrl-btn primary"
+            :disabled="placeholder"
             @click="playOrRestart"
           >
             <template v-if="timelineState === 'playing'">↺ Rejouer</template>
@@ -44,7 +49,7 @@
           <button
             type="button"
             class="craft-ctrl-btn"
-            :disabled="timelineState === 'idle' || timelineState === 'completed'"
+            :disabled="placeholder || timelineState === 'idle' || timelineState === 'completed'"
             @click="togglePause"
           >
             <UiIcon :name="isPaused ? 'play' : 'pause'" />
@@ -53,7 +58,7 @@
           <button
             type="button"
             class="craft-ctrl-btn"
-            :disabled="timelineState === 'idle'"
+            :disabled="placeholder || timelineState === 'idle'"
             @click="reverseCraft"
           >
             <UiIcon name="reverse" /> Inverser
@@ -61,7 +66,7 @@
           <button
             type="button"
             class="craft-ctrl-btn"
-            :disabled="timelineState === 'idle'"
+            :disabled="placeholder || timelineState === 'idle'"
             @click="resetCraft"
           >
             <UiIcon name="stop" /> Reset
@@ -69,7 +74,17 @@
         </div>
       </div>
 
-      <div class="crafting-area">
+      <div v-if="placeholder" class="crafting-area" aria-hidden="true">
+        <div class="grid-3x3">
+          <div v-for="n in 9" :key="`empty-slot-${n}`" class="craft-slot is-placeholder-slot" />
+        </div>
+        <div class="craft-arrow">
+          <UiIcon name="arrow-right" />
+        </div>
+        <div class="craft-result-slot is-placeholder-slot" />
+      </div>
+
+      <div v-else class="crafting-area">
         <!-- Grille 3x3 -->
         <div class="grid-3x3" role="grid" aria-label="Grille d'artisanat 3 par 3">
           <div
@@ -109,12 +124,20 @@
       <div class="cooking-grid">
         <!-- Colonne Ingrédients -->
         <div class="ingredients-column">
-          <CookingTimer :minutes="recipe.prepTime" />
+          <div v-if="placeholder" class="timer-placeholder" aria-hidden="true">
+            <div class="detail-placeholder-line detail-placeholder-timer" />
+          </div>
+          <CookingTimer v-else :minutes="recipe.prepTime" />
 
           <h3 class="section-title">Ingrédients réels</h3>
           <p class="section-hint">Cochez vos ingrédients au fur et à mesure :</p>
 
-          <ul class="ingredients-list">
+          <ul v-if="placeholder" class="ingredients-list" aria-hidden="true">
+            <li v-for="n in 4" :key="`empty-ing-${n}`" class="ingredient-item">
+              <div class="detail-placeholder-line detail-placeholder-ing" />
+            </li>
+          </ul>
+          <ul v-else class="ingredients-list">
             <li
               v-for="(ing, idx) in recipe.realIngredients"
               :key="idx"
@@ -132,9 +155,9 @@
         <div class="directions-column">
           <div class="directions-header">
             <h3 class="section-title">Directions (Étapes de préparation)</h3>
-            <div class="directions-actions">
+            <div v-if="!placeholder" class="directions-actions">
               <span class="steps-progress">
-                {{ completedCount }} / {{ recipe.steps.length }} terminée{{ completedCount > 1 ? 's' : '' }}
+                {{ completedCount }} / {{ recipeSteps.length }} terminée{{ completedCount > 1 ? 's' : '' }}
               </span>
               <button
                 type="button"
@@ -147,9 +170,15 @@
             </div>
           </div>
 
-          <ol ref="stepsListRef" class="steps-list">
+          <ol v-if="placeholder" class="steps-list" aria-hidden="true">
+            <li v-for="n in 3" :key="`empty-step-${n}`" class="step-card is-placeholder-step">
+              <div class="detail-placeholder-line detail-placeholder-step-badge" />
+              <div class="detail-placeholder-line detail-placeholder-step-text" />
+            </li>
+          </ol>
+          <ol v-else ref="stepsListRef" class="steps-list">
             <li
-              v-for="(step, idx) in recipe.steps"
+              v-for="(step, idx) in recipeSteps"
               :key="idx"
               class="step-card"
               :class="{
@@ -201,7 +230,12 @@ import { formatSlotName } from '../utils/minecraftIcons';
 const props = defineProps({
   recipe: {
     type: Object,
-    required: true
+    required: false,
+    default: () => ({})
+  },
+  placeholder: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -217,8 +251,10 @@ const timelineState = ref('idle'); // 'idle' | 'playing' | 'paused' | 'reversing
 const isPaused = ref(false);
 const completedCount = ref(0);
 
+const recipeSteps = computed(() => (Array.isArray(props.recipe?.steps) ? props.recipe.steps : []));
+
 const allStepsCompleted = computed(
-  () => props.recipe.steps.length > 0 && completedCount.value >= props.recipe.steps.length
+  () => recipeSteps.value.length > 0 && completedCount.value >= recipeSteps.value.length
 );
 
 function handleStepClick(idx) {
@@ -262,7 +298,7 @@ function syncTimelineState() {
 
 function buildCraftTimeline() {
   if (ctx) ctx.revert();
-  if (!workbenchRef.value) return;
+  if (props.placeholder || !workbenchRef.value) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -371,7 +407,7 @@ function setupStepObserver() {
   revealedSteps.clear();
   completedCount.value = 0;
 
-  if (!stepsListRef.value || typeof IntersectionObserver === 'undefined') return;
+  if (props.placeholder || !stepsListRef.value || typeof IntersectionObserver === 'undefined') return;
 
   const stepCards = stepsListRef.value.querySelectorAll('.step-card');
   if (stepCards.length === 0) return;
@@ -409,7 +445,7 @@ onMounted(() => {
 });
 
 watch(
-  () => props.recipe.id,
+  () => [props.recipe?.id, props.placeholder],
   async () => {
     await nextTick();
     buildCraftTimeline();
@@ -857,5 +893,59 @@ onUnmounted(() => {
   .back-btn:active {
     transform: none !important;
   }
+}
+
+.detail-placeholder-line {
+  background: #e5e7eb;
+  border-radius: 6px;
+}
+
+.detail-placeholder-title {
+  height: 2rem;
+  width: min(360px, 70%);
+  margin-bottom: 0.75rem;
+}
+
+.detail-placeholder-meta {
+  height: 1.1rem;
+  width: min(440px, 85%);
+}
+
+.is-placeholder-slot {
+  cursor: default;
+}
+
+.timer-placeholder {
+  background: #f9fafb;
+  border: 2px solid #d1d5db;
+  border-radius: 10px;
+  padding: 1.15rem;
+  margin-bottom: 1.25rem;
+}
+
+.detail-placeholder-timer {
+  height: 2.5rem;
+  width: 100%;
+}
+
+.detail-placeholder-ing {
+  height: 1.15rem;
+  width: 78%;
+}
+
+.is-placeholder-step {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.detail-placeholder-step-badge {
+  height: 0.95rem;
+  width: 72px;
+  margin-bottom: 0.6rem;
+}
+
+.detail-placeholder-step-text {
+  height: 1rem;
+  width: 90%;
 }
 </style>
