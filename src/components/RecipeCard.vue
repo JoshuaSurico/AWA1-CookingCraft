@@ -1,5 +1,22 @@
 <template>
   <article
+    v-if="placeholder || !recipe"
+    class="recipe-card is-placeholder"
+    aria-hidden="true"
+  >
+    <div class="card-image-box is-placeholder-box" />
+    <div class="card-content">
+      <div class="placeholder-line placeholder-title" />
+      <div class="placeholder-line placeholder-meta" />
+      <div class="placeholder-line placeholder-hunger" />
+      <div class="placeholder-action">
+        <div class="placeholder-line placeholder-cta" />
+      </div>
+    </div>
+  </article>
+
+  <article
+    v-else
     class="recipe-card"
     tabindex="0"
     role="button"
@@ -52,7 +69,12 @@ import UiIcon from './UiIcon.vue';
 defineProps({
   recipe: {
     type: Object,
-    required: true
+    required: false,
+    default: null
+  },
+  placeholder: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -155,6 +177,55 @@ defineEmits(['select']);
 .recipe-card:hover .action-arrow,
 .recipe-card:focus-visible .action-arrow {
   transform: translateX(5px);
+}
+
+.recipe-card.is-placeholder {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.recipe-card.is-placeholder:hover {
+  transform: none;
+  box-shadow: 0 4px 0 #374151;
+  border-color: #374151;
+}
+
+.is-placeholder-box {
+  background: #e5e7eb;
+}
+
+.placeholder-line {
+  background: #e5e7eb;
+  border-radius: 6px;
+}
+
+.placeholder-title {
+  height: 1.25rem;
+  width: 72%;
+  margin-bottom: 0.55rem;
+}
+
+.placeholder-meta {
+  height: 0.85rem;
+  width: 88%;
+  margin-bottom: 0.75rem;
+}
+
+.placeholder-hunger {
+  height: 0.95rem;
+  width: 55%;
+  margin-bottom: 1rem;
+}
+
+.placeholder-action {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.placeholder-cta {
+  height: 0.85rem;
+  width: 38%;
 }
 
 /* Accessibilité pour les utilisateurs sensibles au mouvement */

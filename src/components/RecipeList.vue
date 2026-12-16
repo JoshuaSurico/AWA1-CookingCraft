@@ -66,12 +66,22 @@
     <div v-if="loading" class="state-msg" role="status">
       Chargement des recettes...
     </div>
-    <div v-else-if="error" class="state-msg error" role="alert">
-      <p>{{ error }}</p>
-      <button type="button" class="state-btn" @click="$emit('retry')">
-        Réessayer
-      </button>
-    </div>
+    <template v-else-if="error">
+      <div class="error-banner" role="alert">
+        <p class="error-banner-text">{{ error }}</p>
+        <button type="button" class="state-btn" @click="$emit('retry')">
+          Réessayer
+        </button>
+      </div>
+
+      <div class="recipe-grid">
+        <RecipeCard
+          v-for="n in 8"
+          :key="`placeholder-${n}`"
+          placeholder
+        />
+      </div>
+    </template>
     <div v-else-if="filteredRecipes.length === 0" class="state-msg" role="status">
       <p v-if="modelValue">
         Aucune recette trouvée pour "{{ modelValue }}"<span v-if="hasActiveFilters"> avec les filtres sélectionnés</span>.
@@ -170,7 +180,7 @@ function setupCatalogObserver() {
             scale: 1,
             opacity: 1,
             duration: 0.45,
-            stagger: 0.06,
+            stagger: 0.2,
             ease: 'power2.out',
             clearProps: 'transform,opacity'
           }
@@ -350,7 +360,27 @@ onUnmounted(() => {
 }
 .state-msg { text-align: center; padding: 2.5rem; font-weight: 600; color: #6b7280; }
 .state-msg p { margin: 0; }
-.state-msg.error { color: #dc2626; }
+.error-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 2px solid #b91c1c;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #b91c1c;
+  font-weight: 600;
+}
+.error-banner-text {
+  margin: 0;
+}
+.error-banner .state-btn {
+  margin-top: 0;
+}
 .state-btn {
   margin-top: 0.9rem;
   background-color: #1f2937;

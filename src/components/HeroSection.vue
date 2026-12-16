@@ -51,6 +51,29 @@
           </div>
         </div>
       </article>
+
+      <!-- Image par défaut lorsque le serveur est indisponible -->
+      <div
+        v-else
+        class="featured-card featured-card--fallback"
+        aria-label="Illustration par défaut CookingCraft"
+      >
+        <div class="featured-header">
+          <span class="featured-tag"><UiIcon name="flame" /> CookingCraft</span>
+          <span class="featured-time">Aperçu</span>
+        </div>
+
+        <div class="featured-visual">
+          <span class="featured-emoji" aria-hidden="true">
+            <MinecraftIcon name="minecraft-cake" />
+          </span>
+        </div>
+
+        <div class="featured-body">
+          <h3 class="featured-title">L'atelier culinaire Minecraft</h3>
+          <p class="featured-meta">Recettes pixelisées prêtes à cuisiner</p>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -89,7 +112,7 @@ defineEmits(['select', 'explore']);
   width: 100%;
   margin: auto;
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: clamp(2.5rem, 5vw, 5.5rem);
   align-items: center;
   padding: clamp(1.5rem, 3vh, 3rem) 0;
@@ -184,6 +207,7 @@ defineEmits(['select', 'explore']);
 
 /* Carte vedette à droite */
 .featured-card {
+  width: 100%;
   background: #ffffff;
   border: 2px solid #1f2937;
   border-radius: 18px;
@@ -191,6 +215,15 @@ defineEmits(['select', 'explore']);
   cursor: pointer;
   box-shadow: 0 8px 0 #1f2937;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.featured-card--fallback {
+  cursor: default;
+}
+
+.featured-card--fallback:hover {
+  transform: none;
+  box-shadow: 0 8px 0 #1f2937;
 }
 
 .featured-card:hover {
@@ -224,7 +257,7 @@ defineEmits(['select', 'explore']);
   background: radial-gradient(circle at center, #fef3c7 0%, #f3f4f6 75%);
   border: 1.5px solid #e5e7eb;
   border-radius: 12px;
-  height: clamp(190px, 26vh, 290px);
+  height: clamp(220px, 32vh, 340px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -232,7 +265,7 @@ defineEmits(['select', 'explore']);
 }
 
 .featured-emoji {
-  font-size: clamp(5rem, 7.5vw, 8rem);
+  font-size: clamp(6rem, 9vw, 9.5rem);
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.12));
 }
 
