@@ -38,18 +38,53 @@
       </div>
 
       <div class="sub-filters">
-        <span>Temps max : <strong>&lt; 45 min</strong></span>
-        <span>Difficulté : <strong>Tous niveaux <UiIcon name="chevron-down" /></strong></span>
+        <label class="sub-filter-label" for="max-time-filter">
+          Temps max :
+          <select id="max-time-filter" v-model="selectedMaxTime" class="sub-filter-select">
+            <option value="">Tous</option>
+            <option value="20">≤ 20 min</option>
+            <option value="30">≤ 30 min</option>
+            <option value="45">≤ 45 min</option>
+          </select>
+        </label>
+
+        <label class="sub-filter-label" for="difficulty-filter">
+          Difficulté :
+          <select id="difficulty-filter" v-model="selectedDifficulty" class="sub-filter-select">
+            <option value="Tous">Tous niveaux</option>
+            <option v-for="diff in difficulties" :key="diff" :value="diff">
+              {{ diff }}
+            </option>
+          </select>
+        </label>
       </div>
     </section>
 
     <hr class="separator" />
 
     <!-- États réseau -->
-    <div v-if="loading" class="state-msg">Chargement des recettes...</div>
-    <div v-else-if="error" class="state-msg error">{{ error }}</div>
-    <div v-else-if="filteredRecipes.length === 0" class="state-msg">
-      Aucune recette trouvée pour "{{ modelValue }}".
+    <div v-if="loading" class="state-msg" role="status">
+      Chargement des recettes...
+    </div>
+    <div v-else-if="error" class="state-msg error" role="alert">
+      <p>{{ error }}</p>
+      <button type="button" class="state-btn" @click="$emit('retry')">
+        Réessayer
+      </button>
+    </div>
+    <div v-else-if="filteredRecipes.length === 0" class="state-msg" role="status">
+      <p v-if="modelValue">
+        Aucune recette trouvée pour "{{ modelValue }}"<span v-if="hasActiveFilters"> avec les filtres sélectionnés</span>.
+      </p>
+      <p v-else>Aucune recette disponible avec les filtres sélectionnés.</p>
+      <button
+        v-if="modelValue || hasActiveFilters"
+        type="button"
+        class="state-btn"
+        @click="resetFilters"
+      >
+        Réinitialiser les filtres
+      </button>
     </div>
 
     <!-- Grille de RecipeCards -->
@@ -77,21 +112,40 @@ const props = defineProps({
   modelValue: { type: String, default: '' }
 });
 
-defineEmits(['select-recipe', 'update:modelValue']);
+const emit = defineEmits(['select-recipe', 'update:modelValue', 'retry']);
 
 const selectedCategory = ref('Tous');
+const selectedMaxTime = ref('');
+const selectedDifficulty = ref('Tous');
 const categories = ['Tous', 'Pâtisserie', 'Plats chauds', 'En-cas'];
+const difficulties = ['Facile', 'Moyen', 'Chef'];
 const recipeGridRef = ref(null);
 let catalogObserver = null;
 let hasAnimatedCatalog = false;
 
+const hasActiveFilters = computed(() => {
+  return selectedCategory.value !== 'Tous' || selectedMaxTime.value !== '' || selectedDifficulty.value !== 'Tous';
+});
+
 const filteredRecipes = computed(() => {
+  const maxMinutes = selectedMaxTime.value ? Number(selectedMaxTime.value) : null;
+  const query = props.modelValue.trim().toLowerCase();
+
   return props.recipes.filter(recipe => {
     const matchesCat = selectedCategory.value === 'Tous' || recipe.category === selectedCategory.value;
-    const matchesSearch = recipe.name.toLowerCase().includes(props.modelValue.toLowerCase());
-    return matchesCat && matchesSearch;
+    const matchesDifficulty = selectedDifficulty.value === 'Tous' || recipe.difficulty === selectedDifficulty.value;
+    const matchesTime = maxMinutes === null || recipe.prepTime <= maxMinutes;
+    const matchesSearch = recipe.name.toLowerCase().includes(query);
+    return matchesCat && matchesDifficulty && matchesTime && matchesSearch;
   });
 });
+
+function resetFilters() {
+  selectedCategory.value = 'Tous';
+  selectedMaxTime.value = '';
+  selectedDifficulty.value = 'Tous';
+  emit('update:modelValue', '');
+}
 
 function setupCatalogObserver() {
   if (hasAnimatedCatalog || catalogObserver || !recipeGridRef.value) return;
@@ -236,7 +290,40 @@ onUnmounted(() => {
   box-shadow: 0 1px 0 #111827;
 }
 
-.sub-filters { display: flex; gap: 1.5rem; font-size: 0.85rem; color: #6b7280; margin-top: 0.65rem; }
+.sub-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  font-size: 0.85rem;
+  color: #4b5563;
+  margin-top: 0.75rem;
+}
+.sub-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.sub-filter-select {
+  background-color: #ffffff;
+  color: #111827;
+  border: 2px solid #374151;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #374151;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.sub-filter-select:hover {
+  background-color: #f3f4f6;
+}
+.sub-filter-select:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
 .separator { border: none; border-top: 2px dashed #9ca3af; margin: 1rem 0 1.5rem 0; }
 .recipe-grid {
   display: grid;
@@ -262,7 +349,21 @@ onUnmounted(() => {
   }
 }
 .state-msg { text-align: center; padding: 2.5rem; font-weight: 600; color: #6b7280; }
+.state-msg p { margin: 0; }
 .state-msg.error { color: #dc2626; }
+.state-btn {
+  margin-top: 0.9rem;
+  background-color: #1f2937;
+  color: #ffffff;
+  border: 2px solid #111827;
+  border-radius: 6px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.state-btn:hover { background-color: #374151; }
+.state-btn:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
   .filter-btn:active { transform: none !important; }

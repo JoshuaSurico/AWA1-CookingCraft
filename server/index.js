@@ -254,16 +254,63 @@ const recipes = [
   }
 ];
 
-// Route 1 : Liste complète
-app.get('/api/items', (_req, res) => {
-  res.json(recipes);
+const VALID_CATEGORIES = ['Pâtisserie', 'Plats chauds', 'En-cas'];
+const VALID_DIFFICULTIES = ['Facile', 'Moyen', 'Chef'];
+const ID_PATTERN = /^[a-z0-9-]+$/;
+
+// Route 1 : Liste complète avec filtrage et validation des paramètres
+app.get('/api/items', (req, res) => {
+  const { category, difficulty, maxTime, q } = req.query;
+  let result = recipes;
+
+  if (category !== undefined && category !== '' && category !== 'Tous') {
+    if (!VALID_CATEGORIES.includes(category)) {
+      return res.status(400).json({
+        error: `Paramètre 'category' invalide : '${category}'. Valeurs autorisées : ${VALID_CATEGORIES.join(', ')}.`
+      });
+    }
+    result = result.filter(r => r.category === category);
+  }
+
+  if (difficulty !== undefined && difficulty !== '' && difficulty !== 'Tous') {
+    if (!VALID_DIFFICULTIES.includes(difficulty)) {
+      return res.status(400).json({
+        error: `Paramètre 'difficulty' invalide : '${difficulty}'. Valeurs autorisées : ${VALID_DIFFICULTIES.join(', ')}.`
+      });
+    }
+    result = result.filter(r => r.difficulty === difficulty);
+  }
+
+  if (maxTime !== undefined && maxTime !== '') {
+    const parsedMaxTime = Number(maxTime);
+    if (!Number.isFinite(parsedMaxTime) || parsedMaxTime <= 0) {
+      return res.status(400).json({
+        error: `Paramètre 'maxTime' invalide : '${maxTime}'. Un nombre positif de minutes est attendu.`
+      });
+    }
+    result = result.filter(r => r.prepTime <= parsedMaxTime);
+  }
+
+  if (q !== undefined && q !== '') {
+    const query = String(q).trim().toLowerCase();
+    result = result.filter(r => r.name.toLowerCase().includes(query));
+  }
+
+  res.json(result);
 });
 
-// Route 2 : Détail par ID avec validation et erreur 404
+// Route 2 : Détail par ID avec validation du format et erreur 404
 app.get('/api/items/:id', (req, res) => {
-  const recipe = recipes.find(r => r.id === req.params.id);
+  const { id } = req.params;
+  if (!ID_PATTERN.test(id)) {
+    return res.status(400).json({
+      error: `Identifiant '${id}' invalide. Seuls les lettres minuscules, chiffres et tirets sont autorisés.`
+    });
+  }
+
+  const recipe = recipes.find(r => r.id === id);
   if (!recipe) {
-    return res.status(404).json({ error: `Recette '${req.params.id}' introuvable.` });
+    return res.status(404).json({ error: `Recette '${id}' introuvable.` });
   }
   res.json(recipe);
 });
